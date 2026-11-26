@@ -7,4 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(ayudantia_arbol_b
     src/main.cpp
+    src/Nodo.cpp
+    src/ArbolB.cpp
+    src/Extensiones.cpp
 )

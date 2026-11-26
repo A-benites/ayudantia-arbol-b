@@ -1,55 +1,37 @@
-#include "BTree.h"
-
+#include "ArbolB.h"
 #include <iostream>
-#include <string>
-#include <vector>
-
-void show_result(const std::string& name, bool actual, bool expected) {
-    std::cout << (actual == expected ? "[OK] " : "[REVISAR] ") << name
-              << " | esperado: " << (expected ? "true" : "false")
-              << " | actual: " << (actual ? "true" : "false") << '\n';
-}
-
-void show_result(const std::string& name,
-                 const std::vector<int>& actual,
-                 const std::vector<int>& expected) {
-    std::cout << (actual == expected ? "[OK] " : "[REVISAR] ") << name << "\n"
-              << "  esperado: ";
-    for (int key : expected) {
-        std::cout << key << ' ';
-    }
-    std::cout << "\n  actual:   ";
-    for (int key : actual) {
-        std::cout << key << ' ';
-    }
-    std::cout << '\n';
-}
+#include <stdexcept>
 
 int main() {
-    BTree tree = BTree::demo_tree();
-
-    show_result("Búsqueda recursiva de 12", tree.contains_recursive(12), true);
-    show_result("Búsqueda iterativa de 12", tree.contains_iterative(12), true);
-    show_result("Búsqueda iterativa de 99", tree.contains_iterative(99), false);
-
-    show_result("Recorrido recursivo en orden",
-                 tree.inorder_recursive(),
-                 {5, 6, 10, 12, 15, 20, 25, 30});
-    show_result("Recorrido iterativo por niveles",
-                 tree.level_order_iterative(),
-                 {10, 20, 5, 6, 12, 15, 25, 30});
-
-    BTree inserted;
-    for (int key : {10, 20, 5, 6}) {
-        inserted.insert(key);
+    ArbolB arbol(4);
+    const int datos[] = {10, 20, 5, 6, 12, 30, 7, 17};
+    for (int clave : datos) arbol.insertar(clave);
+    std::cout << "Insertados: 10 20 5 6 12 30 7 17\nRecorrido base: ";
+    arbol.recorrer();
+    std::cout << "\nEsperado:       5 6 7 10 12 17 20 30\n";
+    for (;;) {
+        std::cout << "\n1 Insertar | 2 Buscar recursivo | 3 Buscar iterativo\n"
+                  << "4 Contar claves | 5 Recorrer recursivo | 6 Recorrer iterativo | 0 Salir\n> ";
+        int opcion;
+        if (!(std::cin >> opcion) || opcion == 0) break;
+        try {
+            int clave = 0;
+            if (opcion >= 1 && opcion <= 3) {
+                std::cout << "Clave: ";
+                if (!(std::cin >> clave)) break;
+            }
+            switch (opcion) {
+            case 1: arbol.insertar(clave); break;
+            case 2: std::cout << (arbol.buscar(clave) ? "Encontrada" : "Ausente"); break;
+            case 3: std::cout << (arbol.buscarIterativo(clave) ? "Encontrada" : "Ausente"); break;
+            case 4: { int total = arbol.contarClaves(); std::cout << "Cantidad: " << total; break; }
+            case 5: arbol.recorrer(); break;
+            case 6: arbol.recorrerIterativo(std::cout); break;
+            default: std::cout << "Opcion invalida";
+            }
+        } catch (const std::exception& error) {
+            std::cout << error.what();
+        }
+        std::cout << '\n';
     }
-    show_result("Inserción y claves ordenadas",
-                 inserted.inorder_recursive(),
-                 {5, 6, 10, 20});
-    show_result("Clave promovida a la raíz", inserted.root_keys(), {10});
-    std::cout << (inserted.height() == 2 ? "[OK] " : "[REVISAR] ")
-              << "La raíz se divide y el árbol alcanza altura 2"
-              << " | altura actual: " << inserted.height() << '\n';
-
-    return 0;
 }
